@@ -116,10 +116,10 @@ zabbix_export:
           type: HTTP_AGENT
           key: locked
           value_type: TEXT
-          url: 'http://admin:kJpq-93p@{HOST.CONN}/cgi-bin/intercom_cgi?action=locked'
+          url: 'http://{$BEWARD.API.USER}:{$BEWARD.API.PASSWORD}p@{HOST.CONN}/cgi-bin/intercom_cgi?action=locked'
           query_fields:
             - name: Authorization
-              value: 'Basic <base64(admin:kJpq-93p)>'
+              value: 'Basic <base64({$BEWARD.API.USER}:{$BEWARD.API.PASSWORD})>'
         - uuid: 9b10298c0ad34e00a26fb6dd5b959d7a
           name: locked_main
           type: DEPENDENT
