@@ -280,8 +280,8 @@ zabbix_export:
               parameters:
                 - 24h
           url: 'http://{HOST.CONN}:{$BEWARD.API.PORT}/cgi-bin/sip_cgi?action=regstatus'
-          ssl_cert_file: admin
-          ssl_key_file: kJpq-93p
+          ssl_cert_file: {$BEWARD.API.USER}
+          ssl_key_file: {$BEWARD.API.PASSWORD}
           tags:
             - tag: Device
               value: sip
@@ -308,8 +308,8 @@ zabbix_export:
               parameters:
                 - 24h
           url: 'http://{HOST.CONN}:{$BEWARD.API.PORT}/cgi-bin/sip_cgi?action=regstatus'
-          ssl_cert_file: admin
-          ssl_key_file: kJpq-93p
+          ssl_cert_file: {$BEWARD.API.USER}
+          ssl_key_file: {$BEWARD.API.PASSWORD}
           tags:
             - tag: Device
               value: sip
