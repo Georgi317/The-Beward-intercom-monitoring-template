@@ -44,8 +44,8 @@ zabbix_export:
           history: 90d
           value_type: TEXT
           authtype: BASIC
-          username: admin
-          password: kJpq-93p
+          username: {$BEWARD.API.USER}
+          password: {$BEWARD.API.PASSWORD}
           inventory_link: NAME
           preprocessing:
             - type: REGEX
@@ -170,8 +170,8 @@ zabbix_export:
           key: sipregstatussip1
           trends: '0'
           authtype: BASIC
-          username: admin
-          password: kJpq-93p
+          username: {$BEWARD.API.USER}
+          password: {$BEWARD.API.PASSWORD}
           preprocessing:
             - type: REGEX
               parameters:
@@ -192,16 +192,16 @@ zabbix_export:
           trends: '0'
           status: DISABLED
           authtype: BASIC
-          username: admin
-          password: kJpq-93p
+          username: {$BEWARD.API.USER}
+          password: {$BEWARD.API.PASSWORD}
           preprocessing:
             - type: REGEX
               parameters:
                 - AccountReg2=(\d)
                 - \1
           url: 'http://{HOST.CONN}/cgi-bin/sip_cgi?action=regstatus'
-          ssl_cert_file: admin
-          ssl_key_file: kJpq-93p
+          ssl_cert_file: {$BEWARD.API.USER}
+          ssl_key_file: {$BEWARD.API.PASSWORD}
           triggers:
             - uuid: 65ea68ca359242518c8349cdabeb6278
               expression: 'last(/Beward Domofon/sipregstatussip2)=0'
@@ -213,8 +213,8 @@ zabbix_export:
           key: SoftwareVersion
           value_type: TEXT
           authtype: BASIC
-          username: admin
-          password: kJpq-93p
+          username: {$BEWARD.API.USER}
+          password: {$BEWARD.API.PASSWORD}
           inventory_link: SOFTWARE
           preprocessing:
             - type: REGEX
@@ -246,8 +246,8 @@ zabbix_export:
           trends: 30d
           units: uptime
           authtype: BASIC
-          username: admin
-          password: kJpq-93p
+          username: {$BEWARD.API.USER}
+          password: {$BEWARD.API.PASSWORD}
           preprocessing:
             - type: REGEX
               parameters:
