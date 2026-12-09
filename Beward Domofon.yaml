@@ -13,21 +13,53 @@ zabbix_export:
       groups:
         - name: Domofonia
       items:
+        - uuid: a3bd0eff595c41a5ba3ef81da5d6cff1
+          name: 'Device Model'
+          type: HTTP_AGENT
+          key: device.model
+          delay: 1d
+          history: 90d
+          value_type: TEXT
+          authtype: BASIC
+          username: '{$BEWARD.API.USER}'
+          password: '{$BEWARD.API.PASSWORD}'
+          inventory_link: MODEL
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - 'DeviceModel=(.*)'
+                - \1
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 24h
+          url: 'http://{HOST.CONN}:{$BEWARD.API.PORT}/cgi-bin/systeminfo_cgi?'
+          tags:
+            - tag: Device
+              value: model
         - uuid: 5f2b523b37484d1a9426a4f186e87c7c
           name: DeviceID
           type: HTTP_AGENT
           key: DeviceID
+          delay: 1d
           value_type: TEXT
           authtype: BASIC
-          username: {$BEWARD.API.USER}
-          password: {$BEWARD.API.PASSWORD}
+          username: '{$BEWARD.API.USER}'
+          password: '{$BEWARD.API.PASSWORD}'
           inventory_link: SERIALNO_A
           preprocessing:
             - type: REGEX
               parameters:
                 - DeviceID=(\d+)
                 - \1
-          url: 'http://{HOST.CONN}/cgi-bin/systeminfo_cgi?action=get'
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 24h
+          url: 'http://{HOST.CONN}:{$BEWARD.API.PORT}/cgi-bin/systeminfo_cgi?action=get'
+          tags:
+            - tag: Device
+              value: hardware
+            - tag: Hardware
+              value: S/N
           triggers:
             - uuid: e12c78675b0b46e388c70f7a9125f7b4
               expression: 'last(/Beward Domofon/DeviceID)=0'
@@ -36,46 +68,89 @@ zabbix_export:
               name: 'New DeviceID'
               priority: INFO
               manual_close: 'YES'
+        - uuid: e1c94eaf37fb45a2ba9bfb85d9d02a4f
+          name: 'Hardware Version'
+          type: HTTP_AGENT
+          key: hardware.version
+          delay: 1d
+          history: 90d
+          value_type: TEXT
+          authtype: BASIC
+          username: '{$BEWARD.API.USER}'
+          password: '{$BEWARD.API.PASSWORD}'
+          inventory_link: SOFTWARE_APP_A
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - 'HardwareVersion=(.*)'
+                - \1
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 24h
+          url: 'http://{HOST.CONN}:{$BEWARD.API.PORT}/cgi-bin/systeminfo_cgi?'
+          tags:
+            - tag: Device
+              value: hardware
         - uuid: e1c70b9855ae4e82ac99aa573362716c
           name: HostName
           type: HTTP_AGENT
           key: HostName
-          delay: 8h
+          delay: 1d
           history: 90d
           value_type: TEXT
           authtype: BASIC
-          username: {$BEWARD.API.USER}
-          password: {$BEWARD.API.PASSWORD}
+          username: '{$BEWARD.API.USER}'
+          password: '{$BEWARD.API.PASSWORD}'
           inventory_link: NAME
           preprocessing:
             - type: REGEX
               parameters:
                 - 'HostName=(.*)'
                 - \1
-          url: 'http://{HOST.CONN}/cgi-bin/systeminfo_cgi?'
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 24h
+          url: 'http://{HOST.CONN}:{$BEWARD.API.PORT}/cgi-bin/systeminfo_cgi?'
+          tags:
+            - tag: Device
+              value: name
         - uuid: 427e63c5b9d3429e91518ccd6297b1b1
           name: SystemParameters
           type: SNMP_AGENT
           snmp_oid: .1.3.6.1.2.1.25.1.4.0
           key: hrSystemInitialLoadParameters
-          delay: 8h
+          delay: 1d
           history: 90d
           value_type: TEXT
           inventory_link: HARDWARE_FULL
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 24h
+          tags:
+            - tag: Device
+              value: hardware
         - uuid: aff5f1de2056451e9fc1261d195a48d7
           name: SystemProcesses
           type: SNMP_AGENT
           snmp_oid: .1.3.6.1.2.1.25.1.6.0
           key: hrSystemProcesses
-          delay: 8h
+          delay: 1d
           history: 90d
           value_type: TEXT
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 24h
+          tags:
+            - tag: Device
+              value: hardware
         - uuid: 18fdd1a66ba54ea785da77bd0a3b2730
           name: AdminStatus
           type: SNMP_AGENT
           snmp_oid: .1.3.6.1.2.1.2.2.1.7.1
           key: ifAdminStatus
-          delay: 8h
+          delay: 1d
           history: 90d
           value_type: TEXT
           preprocessing:
@@ -83,6 +158,12 @@ zabbix_export:
               parameters:
                 - '1'
                 - up
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 24h
+          tags:
+            - tag: Device
+              value: status
           triggers:
             - uuid: a9cc6d032d3f418194069e1ca4eb3f6d
               expression: 'last(/Beward Domofon/ifAdminStatus)=0'
@@ -92,34 +173,39 @@ zabbix_export:
                 Last value: {ITEM.LASTVALUE1}.
                 Last three attempts returned timeout.  Please check device connectivity.
               manual_close: 'YES'
-        - uuid: 6f7b5fb119af43e39992b6ece0d73170
-          name: Model
-          type: SNMP_AGENT
-          snmp_oid: .1.3.6.1.2.1.1.5.0
-          key: ifDescr
-          delay: 8h
-          history: 90d
-          value_type: TEXT
-          description: ifDescr
-          inventory_link: MODEL
         - uuid: e2c248dab9844c118601acbf06f32e82
           name: 'MAC Address'
           type: SNMP_AGENT
           snmp_oid: .1.3.6.1.2.1.2.2.1.6.2
           key: ifPhysAddress
-          delay: 8h
+          delay: 1d
           history: 90d
           value_type: TEXT
           inventory_link: MACADDRESS_A
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 24h
+          tags:
+            - tag: Device
+              value: hardware
+            - tag: Network
+              value: mac
         - uuid: 46bfd485fae64d93bb15c4f2c2d5558e
           name: locked
           type: HTTP_AGENT
           key: locked
           value_type: TEXT
-          url: 'http://{$BEWARD.API.USER}:{$BEWARD.API.PASSWORD}p@{HOST.CONN}/cgi-bin/intercom_cgi?action=locked'
+          authtype: DIGEST
+          username: '{$BEWARD.API.USER}'
+          password: '{$BEWARD.API.PASSWORD}'
+          url: 'http://{HOST.CONN}:{$BEWARD.API.PORT}/cgi-bin/intercom_cgi?action=locked'
           query_fields:
             - name: Authorization
               value: 'Basic <base64({$BEWARD.API.USER}:{$BEWARD.API.PASSWORD})>'
+          tags:
+            - tag: Device
+              value: locked
         - uuid: 9b10298c0ad34e00a26fb6dd5b959d7a
           name: locked_main
           type: DEPENDENT
@@ -135,8 +221,14 @@ zabbix_export:
                 - |
                   if (value == "1") return "Включён";
                   else return "Выключен"
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 24h
           master_item:
             key: locked
+          tags:
+            - tag: Device
+              value: locked
           triggers:
             - uuid: e8e0e115277b419a818bcb1b55eb24d0
               expression: 'last(/Beward Domofon/locked_main)<1'
@@ -157,8 +249,14 @@ zabbix_export:
                 - |
                   if (value == "1") return "Включён";
                        else return "Выключен"
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 24h
           master_item:
             key: locked
+          tags:
+            - tag: Device
+              value: locked
           triggers:
             - uuid: a8bcd0ab7efa449c9f191261a2280205
               expression: 'last(/Beward Domofon/locked_secondary)=0'
@@ -168,66 +266,87 @@ zabbix_export:
           name: 'Reg Status SIP1'
           type: HTTP_AGENT
           key: sipregstatussip1
+          delay: 5m
           trends: '0'
           authtype: BASIC
-          username: {$BEWARD.API.USER}
-          password: {$BEWARD.API.PASSWORD}
+          username: '{$BEWARD.API.USER}'
+          password: '{$BEWARD.API.PASSWORD}'
           preprocessing:
             - type: REGEX
               parameters:
                 - AccountReg1=(\d)
                 - \1
-          url: 'http://{HOST.CONN}/cgi-bin/sip_cgi?action=regstatus'
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 24h
+          url: 'http://{HOST.CONN}:{$BEWARD.API.PORT}/cgi-bin/sip_cgi?action=regstatus'
           ssl_cert_file: admin
           ssl_key_file: kJpq-93p
+          tags:
+            - tag: Device
+              value: sip
           triggers:
             - uuid: 07e5efa5e4a44169b0b21cdf9c5a3629
               expression: 'last(/Beward Domofon/sipregstatussip1)=0'
               name: 'Account reg SIP1'
+              status: DISABLED
               priority: HIGH
         - uuid: 087a0ed2748a44988753742fc4ed93cf
           name: 'Reg Status SIP2'
           type: HTTP_AGENT
           key: sipregstatussip2
           trends: '0'
-          status: DISABLED
           authtype: BASIC
-          username: {$BEWARD.API.USER}
-          password: {$BEWARD.API.PASSWORD}
+          username: '{$BEWARD.API.USER}'
+          password: '{$BEWARD.API.PASSWORD}'
           preprocessing:
             - type: REGEX
               parameters:
                 - AccountReg2=(\d)
                 - \1
-          url: 'http://{HOST.CONN}/cgi-bin/sip_cgi?action=regstatus'
-          ssl_cert_file: {$BEWARD.API.USER}
-          ssl_key_file: {$BEWARD.API.PASSWORD}
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 24h
+          url: 'http://{HOST.CONN}:{$BEWARD.API.PORT}/cgi-bin/sip_cgi?action=regstatus'
+          ssl_cert_file: admin
+          ssl_key_file: kJpq-93p
+          tags:
+            - tag: Device
+              value: sip
           triggers:
             - uuid: 65ea68ca359242518c8349cdabeb6278
               expression: 'last(/Beward Domofon/sipregstatussip2)=0'
               name: 'Account reg SIP2'
               priority: HIGH
-        - uuid: 4d3d5415839c487997837715336bf677
-          name: SoftwareVersion
+        - uuid: c76c240c2b494477811ffff9224b452c
+          name: 'Software Version'
           type: HTTP_AGENT
-          key: SoftwareVersion
+          key: software.version
+          delay: 1d
+          history: 90d
           value_type: TEXT
           authtype: BASIC
-          username: {$BEWARD.API.USER}
-          password: {$BEWARD.API.PASSWORD}
-          inventory_link: SOFTWARE
+          username: '{$BEWARD.API.USER}'
+          password: '{$BEWARD.API.PASSWORD}'
+          inventory_link: SOFTWARE_APP_C
           preprocessing:
             - type: REGEX
               parameters:
                 - 'SoftwareVersion=(.*)'
                 - \1
-          url: 'http://{HOST.CONN}/cgi-bin/systeminfo_cgi?action=get'
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 24h
+          url: 'http://{HOST.CONN}:{$BEWARD.API.PORT}/cgi-bin/systeminfo_cgi?'
+          tags:
+            - tag: Device
+              value: hardware
         - uuid: 56ec7c5ee9624e4297090ab8f35cd5bc
           name: sysDescr
           type: SNMP_AGENT
           snmp_oid: .1.3.6.1.2.1.1.1.0
           key: 'systeme.description[sysDescr]'
-          delay: 8h
+          delay: 1d
           history: 90d
           value_type: TEXT
           description: |
@@ -238,6 +357,13 @@ zabbix_export:
             software.  It is mandatory that this only contain
             printable ASCII characters.
           inventory_link: TYPE_FULL
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 24h
+          tags:
+            - tag: Device
+              value: hardware
         - uuid: d47dc53173e14a0bb064b0c4afe988f4
           name: 'Device UpTime'
           type: HTTP_AGENT
@@ -246,8 +372,8 @@ zabbix_export:
           trends: 30d
           units: uptime
           authtype: BASIC
-          username: {$BEWARD.API.USER}
-          password: {$BEWARD.API.PASSWORD}
+          username: '{$BEWARD.API.USER}'
+          password: '{$BEWARD.API.PASSWORD}'
           preprocessing:
             - type: REGEX
               parameters:
@@ -273,4 +399,50 @@ zabbix_export:
                   var seconds = parseInt(timeParts[2]);
                   
                   return days * 86400 + hours * 3600 + minutes * 60 + seconds;
-          url: 'http://{HOST.CONN}/cgi-bin/systeminfo_cgi?action=get'
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 24h
+          url: 'http://{HOST.CONN}:{$BEWARD.API.PORT}/cgi-bin/systeminfo_cgi?action=get'
+          tags:
+            - tag: Device
+              value: status
+            - tag: Status
+              value: uptime
+          triggers:
+            - uuid: 928b4c6ff85f408e8f1d9d0c242293a9
+              expression: 'last(/Beward Domofon/UpTime)<10'
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'last(/Beward Domofon/UpTime)>10'
+              name: 'Domofon  has been restarted'
+              event_name: 'Domofon has been restarted (uptime < 10m)'
+              priority: INFO
+        - uuid: f631b26041e949dca59161423ac00b79
+          name: 'Web Version'
+          type: HTTP_AGENT
+          key: web.version
+          delay: 1d
+          history: 90d
+          value_type: TEXT
+          authtype: BASIC
+          username: '{$BEWARD.API.USER}'
+          password: '{$BEWARD.API.PASSWORD}'
+          inventory_link: SOFTWARE_APP_B
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - 'WebVersion=(.*)'
+                - \1
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 24h
+          url: 'http://{HOST.CONN}:{$BEWARD.API.PORT}/cgi-bin/systeminfo_cgi?'
+          tags:
+            - tag: Device
+              value: hardware
+      macros:
+        - macro: '{$BEWARD.API.PASSWORD}'
+          value: kJpq-93p
+        - macro: '{$BEWARD.API.PORT}'
+          value: '80'
+        - macro: '{$BEWARD.API.USER}'
+          value: admin
